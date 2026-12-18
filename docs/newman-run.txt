@@ -1,0 +1,400 @@
+newman
+
+Hotel Room Reservation and Housekeeping API
+
+❏ 0 Setup
+↳ Dashboard reachable
+  GET http://localhost:8080/api/dashboard [200 OK, 3.24kB, 41ms]
+  ✓  Status 200
+  ✓  Has room board
+
+❏ 1 Room types
+↳ Create room type
+  POST http://localhost:8080/api/room-types [201 Created, 592B, 132ms]
+  ✓  Status 201
+  ✓  Saved values
+
+↳ Reject duplicate name
+  POST http://localhost:8080/api/room-types [409 Conflict, 687B, 23ms]
+  ✓  Status 409
+  ✓  Field error on typeName
+
+↳ Reject invalid input
+  POST http://localhost:8080/api/room-types [400 Bad Request, 700B, 18ms]
+  ✓  Status 400
+  ✓  Three field errors
+
+↳ Get room type by id
+  GET http://localhost:8080/api/room-types/6 [200 OK, 561B, 37ms]
+  ✓  Status 200
+
+↳ Search room types
+  GET http://localhost:8080/api/room-types?q=test twin 067685 [200 OK, 563B, 43ms]
+  ✓  Status 200
+  ✓  One match
+
+↳ Update room type rate
+  PUT http://localhost:8080/api/room-types/6 [200 OK, 571B, 40ms]
+  ✓  Status 200
+  ✓  Rate updated
+
+❏ 2 Rooms
+↳ Create room
+  POST http://localhost:8080/api/rooms [201 Created, 625B, 52ms]
+  ✓  Status 201
+  ✓  Defaults READY and active
+
+↳ Reject duplicate room number
+  POST http://localhost:8080/api/rooms [409 Conflict, 628B, 49ms]
+  ✓  Status 409
+
+↳ Reject bad room number and floor
+  POST http://localhost:8080/api/rooms [400 Bad Request, 694B, 14ms]
+  ✓  Status 400
+  ✓  Field errors
+
+↳ Reject OCCUPIED set by hand
+  POST http://localhost:8080/api/rooms [400 Bad Request, 649B, 25ms]
+  ✓  Status 400
+
+↳ Get room
+  GET http://localhost:8080/api/rooms/14 [200 OK, 595B, 25ms]
+  ✓  Status 200
+
+↳ Filter rooms by status
+  GET http://localhost:8080/api/rooms?status=READY [200 OK, 1.51kB, 30ms]
+  ✓  Status 200
+  ✓  All READY
+
+❏ 3 Guests
+↳ Register guest (code generated)
+  POST http://localhost:8080/api/guests [201 Created, 668B, 62ms]
+  ✓  Status 201
+  ✓  Code generated
+
+↳ Reject invalid guest
+  POST http://localhost:8080/api/guests [400 Bad Request, 761B, 19ms]
+  ✓  Status 400
+  ✓  Field errors
+
+↳ Reject unknown identity type
+  POST http://localhost:8080/api/guests [400 Bad Request, 642B, 18ms]
+  ✓  Status 400
+
+↳ Search guest by name
+  GET http://localhost:8080/api/guests?q=test guest 067685 [200 OK, 638B, 39ms]
+  ✓  Status 200
+  ✓  Found
+
+↳ Update guest phone
+  PUT http://localhost:8080/api/guests/10 [200 OK, 637B, 24ms]
+  ✓  Status 200
+  ✓  Phone updated
+
+↳ Get missing guest is 404
+  GET http://localhost:8080/api/guests/99999999 [404 Not Found, 603B, 19ms]
+  ✓  Status 404
+
+❏ 4 Reservations and availability
+↳ Room is available before booking
+  GET http://localhost:8080/api/rooms/availability?from=2026-12-28&to=2026-12-31 [200 OK, 2.11kB, 54ms]
+  ✓  Status 200
+  ✓  Test room listed
+
+↳ Book room for day+10 to day+13
+  POST http://localhost:8080/api/reservations [201 Created, 796B, 95ms]
+  ✓  Status 201
+  ✓  Confirmed
+  ✓  Total = 3 nights x 3200
+
+↳ Get reservation by id
+  GET http://localhost:8080/api/reservations/11 [200 OK, 759B, 23ms]
+  ✓  Status 200
+  ✓  Same booking
+
+↳ List and search reservations
+  GET http://localhost:8080/api/reservations?q=test guest 067685&status=CONFIRMED [200 OK, 761B, 51ms]
+  ✓  Status 200
+  ✓  Finds the booking
+
+↳ Room unavailable for overlapping dates
+  GET http://localhost:8080/api/rooms/availability?from=2026-12-30&to=2027-01-01 [200 OK, 1.95kB, 27ms]
+  ✓  Status 200
+  ✓  Test room NOT listed
+
+↳ Reject overlapping reservation
+  POST http://localhost:8080/api/reservations [409 Conflict, 723B, 32ms]
+  ✓  Status 409
+  ✓  Overlap message on roomId
+
+↳ Back-to-back booking is allowed
+  POST http://localhost:8080/api/reservations [201 Created, 796B, 33ms]
+  ✓  Status 201
+
+↳ Cancel back-to-back booking
+  POST http://localhost:8080/api/reservations/12/cancel [200 OK, 759B, 17ms]
+  ✓  Status 200
+  ✓  Cancelled
+
+↳ Cancelled booking frees the dates
+  GET http://localhost:8080/api/rooms/availability?from=2026-12-31&to=2027-01-02 [200 OK, 2.11kB, 26ms]
+  ✓  Status 200
+  ✓  Test room listed again
+
+↳ Delete cancelled booking
+  DELETE http://localhost:8080/api/reservations/12 [204 No Content, 381B, 26ms]
+  ✓  Status 204
+
+↳ Reject check-out before check-in
+  POST http://localhost:8080/api/reservations [400 Bad Request, 660B, 16ms]
+  ✓  Status 400
+
+↳ Reject past check-in
+  POST http://localhost:8080/api/reservations [400 Bad Request, 637B, 19ms]
+  ✓  Status 400
+
+↳ Reject too many guests
+  POST http://localhost:8080/api/reservations [400 Bad Request, 660B, 19ms]
+  ✓  Status 400
+  ✓  guestCount error
+
+↳ Reject malformed date
+  POST http://localhost:8080/api/reservations [400 Bad Request, 648B, 9ms]
+  ✓  Status 400
+
+↳ Modify dates (shorten to 2 nights)
+  PUT http://localhost:8080/api/reservations/11 [200 OK, 759B, 25ms]
+  ✓  Status 200
+  ✓  Total = 2 nights x 3200
+
+↳ Reject early check-in
+  POST http://localhost:8080/api/reservations/11/check-in [409 Conflict, 635B, 11ms]
+  ✓  Status 409
+
+❏ 5 Check-in, check-out and housekeeping
+↳ Book today to day+2
+  POST http://localhost:8080/api/reservations [201 Created, 796B, 30ms]
+  ✓  Status 201
+
+↳ Check in
+  POST http://localhost:8080/api/reservations/13/check-in [200 OK, 760B, 24ms]
+  ✓  Status 200
+  ✓  CHECKED_IN
+
+↳ Room is OCCUPIED
+  GET http://localhost:8080/api/rooms/14 [200 OK, 598B, 9ms]
+  ✓  Status 200
+  ✓  OCCUPIED
+
+↳ Reject second check-in
+  POST http://localhost:8080/api/reservations/13/check-in [409 Conflict, 656B, 17ms]
+  ✓  Status 409
+
+↳ Reject manual status change on occupied room
+  PUT http://localhost:8080/api/rooms/14 [409 Conflict, 687B, 17ms]
+  ✓  Status 409
+
+↳ Check out
+  POST http://localhost:8080/api/reservations/13/check-out [200 OK, 761B, 34ms]
+  ✓  Status 200
+  ✓  CHECKED_OUT
+
+↳ Room is CLEANING
+  GET http://localhost:8080/api/rooms/14 [200 OK, 598B, 10ms]
+  ✓  Status 200
+  ✓  CLEANING
+
+↳ Checkout cleaning task created
+  GET http://localhost:8080/api/housekeeping-tasks?reservationId=13 [200 OK, 735B, 33ms]
+  ✓  Status 200
+  ✓  One CHECKOUT_CLEANING task, PENDING
+
+↳ Book the cleaning room for tonight
+  POST http://localhost:8080/api/reservations [201 Created, 796B, 40ms]
+  ✓  Status 201
+
+↳ Reject check-in while room is CLEANING
+  POST http://localhost:8080/api/reservations/14/check-in [409 Conflict, 636B, 16ms]
+  ✓  Status 409
+  ✓  Says not ready
+
+↳ Assign cleaner
+  PUT http://localhost:8080/api/housekeeping-tasks/8 [200 OK, 699B, 31ms]
+  ✓  Status 200
+  ✓  Assigned
+
+↳ Start cleaning
+  POST http://localhost:8080/api/housekeeping-tasks/8/start [200 OK, 703B, 16ms]
+  ✓  Status 200
+  ✓  IN_PROGRESS
+
+↳ Reject delete of started task
+  DELETE http://localhost:8080/api/housekeeping-tasks/8 [409 Conflict, 641B, 14ms]
+  ✓  Status 409
+
+↳ Complete cleaning
+  POST http://localhost:8080/api/housekeeping-tasks/8/complete [200 OK, 698B, 30ms]
+  ✓  Status 200
+  ✓  COMPLETED and room READY
+
+↳ Room is READY
+  GET http://localhost:8080/api/rooms/14 [200 OK, 595B, 8ms]
+  ✓  Status 200
+  ✓  READY
+
+↳ Reject change to completed task
+  POST http://localhost:8080/api/housekeeping-tasks/8/start [409 Conflict, 622B, 8ms]
+  ✓  Status 409
+
+↳ Cancel helper booking
+  POST http://localhost:8080/api/reservations/14/cancel [200 OK, 759B, 14ms]
+  ✓  Status 200
+
+❏ 6 Housekeeping task CRUD
+↳ Create task
+  POST http://localhost:8080/api/housekeeping-tasks [201 Created, 723B, 16ms]
+  ✓  Status 201
+  ✓  PENDING
+
+↳ Reject task for a reservation in another room
+  POST http://localhost:8080/api/housekeeping-tasks [400 Bad Request, 689B, 16ms]
+  ✓  Status 400
+
+↳ Update task
+  PUT http://localhost:8080/api/housekeeping-tasks/9 [200 OK, 676B, 10ms]
+  ✓  Status 200
+  ✓  Type changed
+
+↳ Get task
+  GET http://localhost:8080/api/housekeeping-tasks/9 [200 OK, 676B, 11ms]
+  ✓  Status 200
+
+↳ Delete pending task
+  DELETE http://localhost:8080/api/housekeeping-tasks/9 [204 No Content, 381B, 12ms]
+  ✓  Status 204
+
+↳ Deleted task is 404
+  GET http://localhost:8080/api/housekeeping-tasks/9 [404 Not Found, 600B, 14ms]
+  ✓  Status 404
+
+❏ 7 Delete and deactivate rules
+↳ Reject delete of guest with bookings
+  DELETE http://localhost:8080/api/guests/10 [409 Conflict, 641B, 16ms]
+  ✓  Status 409
+
+↳ Reject delete of room with history
+  DELETE http://localhost:8080/api/rooms/14 [409 Conflict, 667B, 15ms]
+  ✓  Status 409
+
+↳ Reject delete of room type in use
+  DELETE http://localhost:8080/api/room-types/6 [409 Conflict, 657B, 13ms]
+  ✓  Status 409
+
+↳ Reject deactivation with upcoming booking
+  PUT http://localhost:8080/api/rooms/14 [409 Conflict, 761B, 16ms]
+  ✓  Status 409
+
+↳ Cancel upcoming booking
+  POST http://localhost:8080/api/reservations/11/cancel [200 OK, 759B, 10ms]
+  ✓  Status 200
+
+↳ Deactivate room
+  PUT http://localhost:8080/api/rooms/14 [200 OK, 596B, 19ms]
+  ✓  Status 200
+  ✓  Inactive
+
+↳ Inactive room not offered
+  GET http://localhost:8080/api/rooms/availability?from=2026-12-28&to=2026-12-31 [200 OK, 1.95kB, 13ms]
+  ✓  Status 200
+  ✓  Not listed
+
+↳ Create disposable room
+  POST http://localhost:8080/api/rooms [201 Created, 625B, 15ms]
+  ✓  Status 201
+
+↳ Delete room without history
+  DELETE http://localhost:8080/api/rooms/15 [204 No Content, 381B, 23ms]
+  ✓  Status 204
+
+↳ Create disposable room type
+  POST http://localhost:8080/api/room-types [201 Created, 580B, 14ms]
+  ✓  Status 201
+
+↳ Delete unused room type
+  DELETE http://localhost:8080/api/room-types/7 [204 No Content, 381B, 10ms]
+  ✓  Status 204
+
+↳ Register disposable guest
+  POST http://localhost:8080/api/guests [201 Created, 633B, 12ms]
+  ✓  Status 201
+
+↳ Delete guest without bookings
+  DELETE http://localhost:8080/api/guests/11 [204 No Content, 381B, 12ms]
+  ✓  Status 204
+
+❏ 8 Security hardening
+↳ Security headers on API responses
+  GET http://localhost:8080/api/guests [200 OK, 2.2kB, 9ms]
+  ✓  Status 200
+  ✓  nosniff
+  ✓  no-store
+  ✓  frame deny
+
+↳ Guest list masks identity numbers
+  GET http://localhost:8080/api/guests?q=G-0001 [200 OK, 637B, 9ms]
+  ✓  Status 200
+  ✓  Masked to last 4
+
+↳ Guest detail shows full identity number
+  GET http://localhost:8080/api/guests/1 [200 OK, 635B, 7ms]
+  ✓  Status 200
+  ✓  Full value
+
+↳ Reject body over 64 KB
+  POST http://localhost:8080/api/guests [413 Request Entity Too Large, 516B, 5ms]
+  ✓  Status 413
+  ✓  Says limit
+
+↳ Reject search text over 100 characters
+  GET http://localhost:8080/api/guests?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx [400 Bad Request, 619B, 9ms]
+  ✓  Status 400
+  ✓  q field error
+
+↳ Reject guest count 0 in availability
+  GET http://localhost:8080/api/rooms/availability?from=2026-12-28&to=2026-12-30&guests=0 [400 Bad Request, 625B, 7ms]
+  ✓  Status 400
+  ✓  guests field error
+
+↳ Reject availability range over 60 nights
+  GET http://localhost:8080/api/rooms/availability?from=2027-01-01&to=2027-12-31 [400 Bad Request, 632B, 6ms]
+  ✓  Status 400
+  ✓  to field error
+
+↳ Reject non-numeric id
+  GET http://localhost:8080/api/rooms/abc [400 Bad Request, 580B, 6ms]
+  ✓  Status 400
+
+↳ Injection text in search is just text
+  GET http://localhost:8080/api/guests?q=' OR '1'='1 [200 OK, 435B, 10ms]
+  ✓  Status 200
+  ✓  No rows
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                80 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                80 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               128 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 3.1s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 27.58kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 23ms [min: 5ms, max: 132ms, s.d.: 19ms] │
+└────────────────────────────────────────────────────────────────┘

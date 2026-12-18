@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Dashboard shows occupancy 30%",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Dashboard board has 11 rooms",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Guest form shows field-level errors",
+    "ok": true,
+    "detail": "Full name is required | Use 7 to 20 digits; + ( ) - and spaces are allowed | Enter a valid email address | Document number is required"
+  },
+  {
+    "name": "Room type created",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Duplicate room type rejected with field message",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Room 305 created",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Guest search finds 1",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Price preview = 3 x 4200",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Room 305 not offered for overlapping dates",
+    "ok": true,
+    "detail": "10 rooms offered"
+  },
+  {
+    "name": "Updated total persists after refresh (2 x 4200)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Check-in from dashboard",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Check-out creates checkout cleaning task",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Room 202 is CLEANING after check-out",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Room 202 READY after housekeeping completes",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Cancelled reservation listed under Cancelled",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Guest with reservations cannot be deleted",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "No horizontal scroll at phone width",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "No browser console errors",
+    "ok": true,
+    "detail": "Failed to load resource: the server responded with a status of 409 (Conflict) || Failed to load resource: the server responded with a status of 409 (Conflict)"
+  }
+]

@@ -1,0 +1,40 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="load-bar" [class.active]="api.loading()" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <div>
+        <div class="brand-name">Hotel Ops</div>
+        <div class="brand-sub">Reservations and housekeeping</div>
+      </div>
+      <button
+        type="button"
+        class="menu-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        Menu
+      </button>
+    </div>
+    <nav class="nav-list" aria-label="Main">
+      @for (group of nav; track group.heading) {
+        <div class="nav-group">
+          <div class="nav-heading">{{ group.heading }}</div>
+          @for (item of group.items; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen.set(false)">{{ item.text }}</a>
+          }
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <main id="main" class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<app-confirm-dialog />
+<app-toast-host />

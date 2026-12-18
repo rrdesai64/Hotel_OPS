@@ -1,0 +1,233 @@
+[
+ {
+  "id": "GHSA-qv9r-c865-cp47",
+  "cve": [
+   "CVE-2026-49844"
+  ],
+  "pkg": "log4j-api",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.25.5",
+   "2.26.1"
+  ],
+  "summary": "Apache Log4j API: Improper encoding of non-finite floating-point values during MapMessage JSON serialization",
+  "details": "Improper encoding of non-finite floating-point values during MapMessage JSON serialization in Apache Log4j API produces output that is not valid JSON. This issue affects Apache Log4j API versions 2.13.1 through 2.25.4 and version 2.26.0.\n\nThe fix for CVE-2026-34481 did not cover all code paths: when a MapMessage contains a non-finite IEEE 754 value (NaN, Infinity, or -Infinity), MapMessage.asJson() emits the corresponding bare token. RFC 8259 does not permit these tokens, so a conformant parser rejects the resulting document.\n\nThe defect is reachable only when both of the following conditions hold:\n\n  *  The application uses the  message resolver https://logging.apache.org/log4j/2.x/manual/json-template-layout.html#event-template-resolver-message  of JsonTemplateLayout or any other layout that relies on MapMessage.asJson() or MapMessage.getFormattedMessage(new String[]{\"JSON\"}).\n  *  The",
+  "published": "2026-07-11"
+ },
+ {
+  "id": "GHSA-5gvw-p9qm-jgwh",
+  "cve": [
+   "CVE-2026-59889"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.21.5",
+   "2.18.9",
+   "2.22.1"
+  ],
+  "summary": "jackson-databind: @JsonView bypassed for @JsonUnwrapped container properties on deserialization",
+  "details": "## Summary\n`UnwrappedPropertyHandler.processUnwrapped()` replays the buffered JSON for a `@JsonUnwrapped` property by iterating its properties and calling `prop.deserializeAndSet()` with **no `prop.visibleInView(ctxt.getActiveView())` guard** \u2014 the exact guard `processUnwrappedCreatorProperties()` received in the #5971 / GHSA-rcqc-6cw3-h962 fix, and the guard `BeanDeserializer.deserializeWithUnwrapped` applies to directly-matched properties. As a result, a property annotated with both `@JsonView(PrivilegedView.class)` and `@JsonUnwrapped` is written from attacker JSON even when deserializing under a more-restrictive active view.\n\n**Correction to the original framing (runtime-verified):** the gap is NOT a per-field inner `@JsonView` (the unwrapped sub-object's own `BeanDeserializer` gates inner fields correctly). The unchecked gate is the **view of the unwrapped CONTAINER property**.\n\n## ",
+  "published": "2026-07-21"
+ },
+ {
+  "id": "GHSA-5jmj-h7xm-6q6v",
+  "cve": [
+   "CVE-2026-54515"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "3.1.4",
+   "2.18.9",
+   "2.21.5",
+   "2.22.1"
+  ],
+  "summary": "jackson-databind has case-insensitive deserialization bypasses per-property @JsonIgnoreProperties",
+  "details": "## Summary\nIn `BeanDeserializerBase.createContextual()`, per-property `@JsonIgnoreProperties` exclusions are applied by `_handleByNameInclusion()`, producing a `contextual` deserializer whose `BeanPropertyMap` has the ignored properties removed. The subsequent per-property case-insensitivity block (triggered by `@JsonFormat(ACCEPT_CASE_INSENSITIVE_PROPERTIES)`) rebuilds from `this._beanProperties` (the original, unfiltered map) instead of `contextual._beanProperties`, then overwrites the filtered map \u2014 restoring every property `_handleByNameInclusion` had just removed. The ignored property becomes writable again.\n\n## Impact\nAn application that both enables case-insensitive matching and relies on per-property `@JsonIgnoreProperties` to keep a field unwritable can have that field set from untrusted JSON (mass-assignment-style write).\n\n## Affected / Patched\nWill be fixed in 2.18.9, 2.21.5, ",
+  "published": "2026-06-23"
+ },
+ {
+  "id": "GHSA-cxp5-3px4-pw24",
+  "cve": [
+   "CVE-2026-91777"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "HIGH",
+  "fixed": [
+   "2.21.7",
+   "2.18.11",
+   "2.22.3"
+  ],
+  "summary": "jackson-databind quadratic forward-reference completion ",
+  "details": "### Summary\n\nWhen an `@JsonIdentityInfo` collection or map first creates N unresolved\nobject-ID references and later resolves the same IDs in reverse order,\njackson-databind scans the remaining pending-reference accumulator for each\nresolution. A shallow JSON document whose size grows linearly can therefore\ncause quadratic CPU work during deserialization.\n\n### Details\n\nThe affected path is forward-reference completion in\n`CollectionDeserializer.CollectionReferringAccumulator.resolveForwardReference()`\nand the corresponding map implementation. The implementation performs a\nlinear search of the pending accumulator for every resolved object ID.\n\nThe behavior is runtime-confirmed in jackson-databind 2.5.0, 2.22.1, and\n3.2.1. Current 2.22 and 3.2 source branches retained the same design when\nrechecked. A 2.4.0 control fails closed before successful reverse-order\ncompletion, so 2.5.0 is the co",
+  "published": "2026-09-30"
+ },
+ {
+  "id": "GHSA-gx83-3vf8-gh7j",
+  "cve": [
+   "CVE-2026-83557"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.18.10",
+   "2.21.6",
+   "2.22.2"
+  ],
+  "summary": "jackson-databind: Comparable missing from DefaultBaseTypeLimitingValidator's unsafe base types (incomplete PolymorphicTypeValidator denylist)",
+  "details": "### Summary\n`DefaultBaseTypeLimitingValidator` \u2014 the `PolymorphicTypeValidator` used automatically whenever `@JsonTypeInfo` is applied without an explicitly configured custom validator \u2014 denies polymorphic resolution only for nine specific \"unsafe base types\" (`Object`, `Serializable`, `Closeable`, `AutoCloseable`, `Cloneable`, `Runnable`, `java.util.logging.Handler`, `javax.naming.Referenceable`, `javax.sql.DataSource`). Its `isSafeSubType()` returns `true` unconditionally for every other base type. `java.lang.Comparable` is not in that list, despite being implemented by a very large fraction of JDK and application classes \u2014 comparable in breadth to `Serializable`, which is denylisted for exactly that reason. An application with an `@JsonTypeInfo`-annotated `Comparable`-typed property, and no custom validator configured, will accept a type identifier for essentially any class implementi",
+  "published": "2026-09-28"
+ },
+ {
+  "id": "GHSA-mhm7-754m-9p8w",
+  "cve": [],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.18.9",
+   "2.21.5"
+  ],
+  "summary": "jackson-databind: `@JsonView` bypass for creator properties with `@JsonTypeInfo(include=As.EXTERNAL_PROPERTY)`",
+  "details": "## Summary\n\nIn `BeanDeserializer.deserializeUsingPropertyBasedWithExternalTypeId`, the active-view (`@JsonView`) filter was applied only to the regular bean-property branch; the creator-property branch performed no `creatorProp.visibleInView(activeView)` check. A constructor parameter annotated with both `@JsonView(RestrictedView.class)` and `@JsonTypeInfo(use=Id.NAME,\n  include=As.EXTERNAL_PROPERTY)` is populated from attacker JSON even when a more restrictive view is active.\n\n  This is a patch gap. GHSA-5hh8 (CVE-2026-54517) and GHSA-rcqc (CVE-2026-54518) descriptions cover only the main property-based path and the unwrapped-creator path respectively; the external-type-id creator path was fixed on the 3.x line via #6004 (\"Extend #5969/#5971 fixes to ... external-type-id case in regular BeanDeserializer\", commit 7dc7a17, 2026-05-22) but\n  **the fix was never backported to 2.21 or 2.18**",
+  "published": "2026-07-21"
+ },
+ {
+  "id": "GHSA-q4xh-88c3-wmh7",
+  "cve": [
+   "CVE-2026-68497"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "HIGH",
+  "fixed": [
+   "2.18.10",
+   "2.21.6",
+   "2.22.2"
+  ],
+  "summary": "jackson-databind: Duration XMLGregorianCalendar Unbounded Number Parse DoS",
+  "details": "### Summary\n`jackson-databind` 3.2.1 deserializes a JSON **string** bound to a `javax.xml.datatype.Duration` or `javax.xml.datatype.XMLGregorianCalendar` field by passing the raw string verbatim to `DatatypeFactory.newDuration(value)` / `newXMLGregorianCalendar(value)`. Per the XML-Schema lexical grammar these factory methods accept numeric components of arbitrary length, which the JDK materializes into `java.math.BigInteger` / `BigDecimal` using the native `BigInteger(String)` constructor (an O(n\u00b2) parser). Because the digits reside inside a JSON **string** token, jackson-core's `StreamReadConstraints.maxNumberLength` guard (which bounds only JSON *number* tokens) never fires, so there is no length limit anywhere on this path. An unauthenticated attacker can submit a single small request (e.g. ~1\u20135 MB) that forces tens of seconds to minutes of single-thread CPU consumption, yielding a d",
+  "published": "2026-09-28"
+ },
+ {
+  "id": "GHSA-vvgp-rfg2-7rr6",
+  "cve": [
+   "CVE-2026-77310"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.18.9",
+   "2.21.5",
+   "2.22.1"
+  ],
+  "summary": "jackson-databind: Incomplete fix for CVE-2026-54514: eager DNS resolution (SSRF) still present in InetAddress deserialization",
+  "details": "### Summary\nCVE-2026-54514 (GHSA-hgj6-7826-r7m5) fixed an eager-DNS-resolution / SSRF issue in jackson-databind's deserialization of `java.net.InetSocketAddress` by switching to `InetSocketAddress.createUnresolved(...)` (PR #5951, commit 1f5a1037, released in 2.18.8 / 2.21.4 / 3.1.4). That fix did not cover the sibling `java.net.InetAddress` branch in the very same `FromStringDeserializer.Std._deserialize()` switch statement, which still calls `InetAddress.getByName(value)` and therefore performs an eager forward DNS lookup on attacker-controlled input at deserialization time. The fix is incomplete: the same vulnerability class remains reachable through `InetAddress`.\n\n### Details\nFile: src/main/java/com/fasterxml/jackson/databind/deser/std/FromStringDeserializer.java\n\nSibling cases in the same switch:\n- Line 357-358 (UNFIXED):\n    case STD_INET_ADDRESS:\n        return InetAddress.getByN",
+  "published": "2026-09-28"
+ },
+ {
+  "id": "GHSA-wjgm-6hv5-3cvf",
+  "cve": [
+   "CVE-2026-19032"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "MODERATE",
+  "fixed": [
+   "2.18.10",
+   "2.21.6",
+   "2.22.2"
+  ],
+  "summary": "jackson-databind: Path Deserialization Missing Scheme Allowlist for FileSystemProvider Resolution",
+  "details": "### Summary\n\nA `java.nio.file.Path` field bound from untrusted JSON reaches `JDKFromStringDeserializer.NioPathHelper.deserialize`. The attacker string flows through `new URI(value)` \u2192 `Path.of(uri)`, then on `FileSystemNotFoundException` into a `ServiceLoader<FileSystemProvider>` enumeration that calls `provider.getPath(uri)` on the first scheme-matching provider. No scheme is rejected, so untrusted JSON can drive an arbitrary registered provider under the default `JsonMapper.builder().build()`.\n\nImpact is bounded. The JDK built-in providers (`file`, `jar`/zipfs) do no network I/O and do not mount, so the path is inert without a side-effecting third-party provider. Binding `Path` from untrusted input is already an anti-pattern.\n\n### Description\n\n`NioPathHelper.deserialize` performs provider resolution driven by the attacker URI (abridged; the real method also handles a Windows drive-lett",
+  "published": "2026-09-28"
+ },
+ {
+  "id": "GHSA-wv8q-qhhj-9h54",
+  "cve": [
+   "CVE-2026-91776"
+  ],
+  "pkg": "jackson-databind",
+  "sev": "HIGH",
+  "fixed": [
+   "2.18.11",
+   "2.21.7",
+   "2.22.3"
+  ],
+  "summary": "jackson-databind retains every unknown raw type ID ",
+  "details": "### Summary\n\nWith `@JsonTypeInfo(use = Id.NAME, defaultImpl = ...)`, every distinct unknown\nraw type ID selects the same fallback deserializer but is retained as a\nseparate key in `TypeDeserializerBase._deserializers`. An attacker who can\nrepeatedly supply new unknown type IDs can grow this process-lifetime cache\nwithout a configured bound.\n\n### Details\n\nThe affected path is `TypeDeserializerBase._findDeserializer()`. After an\nunknown name-based type ID resolves to the configured fallback/default\nimplementation, jackson-databind caches the result under the attacker-provided\nraw `typeId`. Although all such IDs select the same fallback deserializer, each\nnew string remains a distinct cache key.\n\nThe behavior is runtime-confirmed in jackson-databind 2.22.1 and 3.2.1.\nCurrent 2.22 and 3.2 source branches retained the unbounded `_deserializers`\nmap and per-raw-ID cache write when rechecked. T",
+  "published": "2026-09-30"
+ },
+ {
+  "id": "GHSA-7hhh-6rmp-j9qf",
+  "cve": [
+   "CVE-2026-89425"
+  ],
+  "pkg": "jackson-core",
+  "sev": "HIGH",
+  "fixed": [
+   "2.21.7",
+   "2.22.3",
+   "2.18.11"
+  ],
+  "summary": "jackson-core: UTF8DataInputJsonParser._reportInvalidToken() missing maxErrorTokenLength limit -> unbounded StringBuilder growth (DoS)",
+  "details": "## Status\n\n**FULLY REPRODUCED.** A malformed token fed through `createParser(DataInput)` produced a\n20,000,109-character exception message from a 20-million-character attacker payload, while the\nidentical payload fed through `createParser(InputStream)` produced a correctly bounded\n367-character message.\n\n## Affected Component / Version\n\n- **Package:** `com.fasterxml.jackson.core:jackson-core`\n- **Confirmed against:** `jackson-core-2.20.2`\n- **Affected file:** `src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java`\n  (`_reportInvalidToken(int, String, String)`, lines ~2763-2780 in the 2.20.2 tree)\n\n## Technical Analysis\n\n`UTF8DataInputJsonParser._reportInvalidToken()` builds the offending-token description for its\nexception message by appending identifier characters one at a time to a bare `StringBuilder`:\n\n```java\nprotected void _reportInvalidToken(int ch, String mat",
+  "published": "2026-10-01"
+ },
+ {
+  "id": "GHSA-p6pp-m3f8-5c89",
+  "cve": [
+   "CVE-2026-89407"
+  ],
+  "pkg": "jackson-core",
+  "sev": "HIGH",
+  "fixed": [
+   "2.18.11",
+   "2.21.7",
+   "2.22.3"
+  ],
+  "summary": " jackson-core: ReDoS: quadratic backtracking in NumberInput.PATTERN_FLOAT via looksLikeValidNumber()",
+  "details": "## Status\n\n**FULLY REPRODUCED** with a clean, textbook empirical signature: measured runtime grew almost\nexactly 4x for every doubling of input size across five consecutive doublings (5,000 \u2192 160,000\ncharacters), confirming O(n\u00b2) behavior. A single 160,000-character string (smaller than a typical\nHTTP request body) took **74.4 seconds** for one call to `NumberInput.looksLikeValidNumber()`.\n\n## Affected Component / Version\n\n- **Package:** `com.fasterxml.jackson.core:jackson-core`\n- **Confirmed against:** `jackson-core-2.20.2`\n- **Affected file:** `src/main/java/com/fasterxml/jackson/core/io/NumberInput.java`\n  (`PATTERN_FLOAT` line ~41-42, `PATTERN_FLOAT_TRAILING_DOT` line ~51, entry point\n  `looksLikeValidNumber()` lines ~646-656)\n\n## Technical Analysis\n\n```java\nprivate final static Pattern PATTERN_FLOAT = Pattern.compile(\n      \"[+-]?[0-9]*[\\\\.]?[0-9]+([eE][+-]?[0-9]+)?\");\n\nprivate fina",
+  "published": "2026-10-01"
+ },
+ {
+  "id": "GHSA-549f-4rpc-3rw9",
+  "cve": [
+   "CVE-2026-59281"
+  ],
+  "pkg": "spring-web",
+  "sev": "MODERATE",
+  "fixed": [
+   "7.0.9"
+  ],
+  "summary": "Spring Framework Cross-site Scripting via EscapedErrors",
+  "details": "Spring MVC and WebFlux applications that obtain a data-binding Errors instance with HTML escaping enabled and then render field errors using the no-argument Errors.getFieldErrors() or Errors.getFieldError() accessors are vulnerable to arbitrary HTML/JavaScript code injection, potentially resulting in a reflected cross-site scripting (XSS) vulnerability.\n* Spring Framework 7.0.0 - 7.0.8\n* Spring Framework 6.2.0 - 6.2.19\n* Spring Framework 6.1.0 - 6.1.28\n* Spring Framework 6.0.0 - 6.0.30\n* Spring Framework 5.3.0 - 5.3.49\n* Spring Framework 5.2.25.RELEASE and earlier\n\n### Fixed Versions\n\nThe following versions contain fixes for CVE-2026-59281:\n\n| Spring Framework Version | Fixed Version | Availability |\n|---|---|---|\n| 7.0.0 \u2013 7.0.8 | 7.0.9 | Open Source |\n| 6.2.0 \u2013 6.2.19 | 6.2.20 | Enterprise Support Only |\n| 6.1.0 \u2013 6.1.28 | 6.1.29 | Enterprise Support Only |\n| 6.0.0 \u2013 6.0.30 | 6.0.31 | ",
+  "published": "2026-08-27"
+ },
+ {
+  "id": "GHSA-j9f9-w8pj-32f8",
+  "cve": [
+   "CVE-2026-47890"
+  ],
+  "pkg": "spring-webmvc",
+  "sev": "CRITICAL",
+  "fixed": [
+   "7.0.9"
+  ],
+  "summary": "Spring Framework Server Sent Event stream corruption while rendering fragments",
+  "details": "Spring MVC and WebFlux applications are vulnerable to stream corruption when using Server-Sent Events (SSE) with view fragments.\nSpring Framework 7.0.0 - 7.0.8\nSpring Framework 6.2.0 - 6.2.19",
+  "published": "2026-08-27"
+ },
+ {
+  "id": "GHSA-pc63-qcmh-9cmg",
+  "cve": [
+   "CVE-2026-47884"
+  ],
+  "pkg": "spring-webmvc",
+  "sev": "CRITICAL",
+  "fixed": [
+   "7.0.9"
+  ],
+  "summary": "Spring Framework Improper Path Limitation in XsltView",
+  "details": "Use of XsltView in a Spring MVC application can result in SSRF and RCE attack if the application has an \"/**\" mapping that results in view rendering, and where the view name is not explicitly specified.\nSpring Framework 7.0.0 - 7.0.8\nSpring Framework 6.2.0 - 6.2.19\nSpring Framework 6.1.0 - 6.1.28\nSpring Framework 6.0.0 - 6.0.30\nSpring Framework 5.3.0 - 5.3.49\nSpring Framework 5.2.25.RELEASE and earlier",
+  "published": "2026-08-27"
+ }
+]

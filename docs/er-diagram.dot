@@ -1,0 +1,73 @@
+digraph ER {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, pad=0.4, nodesep=0.7, ranksep=1.1, bgcolor="white",
+         label="Hotel Room Reservation and Housekeeping System - ER diagram (MySQL 8, InnoDB)\nPK = primary key (auto-increment)  FK = foreign key  UQ = unique  NN = not null\nSolid line = mandatory relationship   Dashed line = optional relationship (nullable FK)", labelloc=b];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#17313e", dir=both];
+
+  room_type [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#17313e">
+      <tr><td bgcolor="#17313e" colspan="2"><font color="white"><b>room_type</b></font></td></tr>
+      <tr><td align="left"><b>PK</b> room_type_id</td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">type_name <i>UQ NN</i></td><td align="left">VARCHAR(60)</td></tr>
+      <tr><td align="left">description</td><td align="left">VARCHAR(500)</td></tr>
+      <tr><td align="left">base_rate <i>NN</i></td><td align="left">DECIMAL(10,2)</td></tr>
+      <tr><td align="left">max_occupancy <i>NN</i></td><td align="left">INT</td></tr>
+    </table>>];
+
+  room [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#17313e">
+      <tr><td bgcolor="#17313e" colspan="2"><font color="white"><b>room</b></font></td></tr>
+      <tr><td align="left"><b>PK</b> room_id</td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">room_number <i>UQ NN</i></td><td align="left">VARCHAR(10)</td></tr>
+      <tr><td align="left">floor_no <i>NN</i></td><td align="left">INT</td></tr>
+      <tr><td align="left"><b>FK</b> room_type_id <i>NN</i></td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">room_status <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">active <i>NN</i></td><td align="left">TINYINT(1)</td></tr>
+    </table>>];
+
+  guest [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#17313e">
+      <tr><td bgcolor="#17313e" colspan="2"><font color="white"><b>guest</b></font></td></tr>
+      <tr><td align="left"><b>PK</b> guest_id</td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">guest_code <i>UQ NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">full_name <i>NN</i></td><td align="left">VARCHAR(100)</td></tr>
+      <tr><td align="left">phone <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">email</td><td align="left">VARCHAR(120)</td></tr>
+      <tr><td align="left">address</td><td align="left">VARCHAR(255)</td></tr>
+      <tr><td align="left">identity_type <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">identity_reference <i>NN</i></td><td align="left">VARCHAR(50)</td></tr>
+    </table>>];
+
+  reservation [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#17313e">
+      <tr><td bgcolor="#17313e" colspan="2"><font color="white"><b>reservation</b></font></td></tr>
+      <tr><td align="left"><b>PK</b> reservation_id</td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">reservation_number <i>UQ NN</i></td><td align="left">VARCHAR(30)</td></tr>
+      <tr><td align="left"><b>FK</b> guest_id <i>NN</i></td><td align="left">BIGINT</td></tr>
+      <tr><td align="left"><b>FK</b> room_id <i>NN</i></td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">check_in_date <i>NN</i></td><td align="left">DATE</td></tr>
+      <tr><td align="left">check_out_date <i>NN</i></td><td align="left">DATE</td></tr>
+      <tr><td align="left">guest_count <i>NN</i></td><td align="left">INT</td></tr>
+      <tr><td align="left">booking_status <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">total_amount <i>NN</i></td><td align="left">DECIMAL(12,2)</td></tr>
+    </table>>];
+
+  housekeeping_task [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#17313e">
+      <tr><td bgcolor="#17313e" colspan="2"><font color="white"><b>housekeeping_task</b></font></td></tr>
+      <tr><td align="left"><b>PK</b> task_id</td><td align="left">BIGINT</td></tr>
+      <tr><td align="left"><b>FK</b> room_id <i>NN</i></td><td align="left">BIGINT</td></tr>
+      <tr><td align="left"><b>FK</b> reservation_id <i>nullable</i></td><td align="left">BIGINT</td></tr>
+      <tr><td align="left">task_date <i>NN</i></td><td align="left">DATE</td></tr>
+      <tr><td align="left">task_type <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">assigned_to</td><td align="left">VARCHAR(80)</td></tr>
+      <tr><td align="left">task_status <i>NN</i></td><td align="left">VARCHAR(20)</td></tr>
+      <tr><td align="left">remarks</td><td align="left">VARCHAR(500)</td></tr>
+    </table>>];
+
+  room_type -> room              [arrowtail=teetee, arrowhead=crowodot, label="classifies\n1 : 0..*"];
+  guest -> reservation           [arrowtail=teetee, arrowhead=crowodot, label="makes\n1 : 0..*"];
+  room -> reservation            [arrowtail=teetee, arrowhead=crowodot, label="is booked by\n1 : 0..*"];
+  room -> housekeeping_task      [arrowtail=teetee, arrowhead=crowodot, label="needs\n1 : 0..*"];
+  reservation -> housekeeping_task [arrowtail=teeodot, arrowhead=crowodot, style=dashed, label="optionally triggers\n0..1 : 0..*"];
+}
