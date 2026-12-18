@@ -14,7 +14,6 @@ still open, who should close it, and how. Last reviewed: 18 December 2026.
 |---|---|---|---|---|
 | 1 | The brief's **student details table** (group/team, name, register number, course/batch, submission date) is empty. | You | Fill in the table at the top of the submission document. | 5 min |
 | 2 | The submission document's **"[Insert screenshot here]" slots** and the **Actual result** column are not filled. | You (or ask Claude to assemble the report) | Place the files from `docs/screenshots/` per the table in `README.md` → "Evidence for the submission". Copy the Pass results from `docs/TESTING.md`. | 30 min |
-| 3 | **Source code is not on GitHub yet.** | You | From `hotel-ops/`: `git init`, `git add .`, `git commit -m "Hotel reservation and housekeeping system"`, create an empty repository on GitHub, then `git remote add origin <url>` and `git push -u origin main`. The `.gitignore` already excludes `node_modules`, `target`, `dist` and `.env`. | 10 min |
 | 4 | **Screenshot 7 comes from newman** (Postman's command-line runner) and curl, not the Postman app. | You, if your marker expects the Postman window | Import `postman/hotel-ops.postman_collection.json` into Postman, run the collection, and capture the run summary plus one request/response for each of GET, POST, PUT and DELETE. | 10 min |
 
 ## P2: Before real use
@@ -57,4 +56,5 @@ For traceability, these were found and fixed during the build:
 | Page horizontally scrollable on phones | Grid fixes, checked at 390 px on 10 pages | Browser walkthrough check 17 |
 | "No invalid row saved" was asserted but not proven | 12 invalid requests, with database row counts compared before and after | `docs/TESTING.md` |
 | README lacked problem, objective, users, scope and workflow | Sections added | `README.md` |
+| Source code not on GitHub | Pushed to https://github.com/rrdesai64/Hotel_OPS (`main`) | First commit `ca5450a`, 147 files, verified against a fresh clone |
 | No step-by-step installation guide, and Maven had to be installed | `INSTALL.md` written; Maven wrapper added | This file's sibling `INSTALL.md` |
